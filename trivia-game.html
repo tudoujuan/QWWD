@@ -888,7 +888,7 @@
                         gameState.isAnswering = true;
                         showFeedback(false, () => {
                             showGameOverScreen("时间到了！");
-                        });
+                        }, '✗ 回答超时');
                     }
                 }
             }, 100);
@@ -950,8 +950,9 @@
             }, 800);
         }
 
-        function showFeedback(isCorrect, callback) {
-            feedbackContent.textContent = isCorrect ? '✓ 回答正确！' : '✗ 回答错误';
+        function showFeedback(isCorrect, callback, message) {
+            const defaultMessage = isCorrect ? '✓ 回答正确！' : '✗ 回答错误';
+            feedbackContent.textContent = message || defaultMessage;
             feedbackContent.className = `feedback-content ${isCorrect ? 'correct' : 'wrong'}`;
             feedbackOverlay.classList.remove('hidden');
             
