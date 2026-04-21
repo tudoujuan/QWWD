@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味问答 - 闯关答题游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .background-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .bubble:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .bubble:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            background: #ffd93d;
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .bubble:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            background: #6bcb77;
+            bottom: 30%;
+            left: 10%;
+            animation-delay: 4s;
+        }
+
+        .bubble:nth-child(4) {
+            width: 70px;
+            height: 70px;
+            background: #ff6b6b;
+            bottom: 15%;
+            right: 5%;
+            animation-delay: 6s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            margin: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-value.score {
+            color: #ff6b6b;
+        }
+
+        .stat-value.level {
+            color: #6bcb77;
+        }
+
+        .timer-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timer-icon {
+            font-size: 24px;
+        }
+
+        .timer-bar {
+            width: 150px;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            z-index: 1;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-level-tag {
+            position: absolute;
+            top: -15px;
+            right: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .question-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .question-type {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .question-type span {
+            background: #f0f0f0;
+            padding: 5px 15px;
+            border-radius: 15px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 10px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-label {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            line-height: 35px;
+            margin-right: 15px;
+            font-size: 16px;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #6bcb77, #4ade80);
+            border-color: #6bcb77;
+            color: white;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ff6b6b, #f87171);
+            border-color: #ff6b6b;
+            color: white;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .feedback-content {
+            font-size: 48px;
+            font-weight: bold;
+            padding: 30px 60px;
+            border-radius: 30px;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .feedback-content.correct {
+            background: rgba(107, 203, 119, 0.95);
+            color: white;
+        }
+
+        .feedback-content.wrong {
+            background: rgba(255, 107, 107, 0.95);
+            color: white;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .start-screen, .game-over-screen, .win-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 200;
+        }
+
+        .start-screen h1, .game-over-screen h1, .win-screen h1 {
+            font-size: 56px;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .start-screen .subtitle, .game-over-screen .subtitle, .win-screen .subtitle {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        .start-btn, .restart-btn {
+            background: linear-gradient(135deg, #ffd93d, #ff9f43);
+            color: #333;
+            border: none;
+            padding: 20px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 217, 61, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover, .restart-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 217, 61, 0.5);
+        }
+
+        .final-score {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 30px 60px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .final-score .score-text {
+            font-size: 72px;
+            font-weight: bold;
+            color: #ffd93d;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .final-score .score-label {
+            font-size: 24px;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .level-progress {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.completed {
+            background: #6bcb77;
+            box-shadow: 0 0 10px rgba(107, 203, 119, 0.5);
+        }
+
+        .progress-dot.current {
+            background: #ffd93d;
+            box-shadow: 0 0 15px rgba(255, 217, 61, 0.6);
+            transform: scale(1.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .question-title {
+                font-size: 22px;
+            }
+
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+
+            .option-btn {
+                padding: 15px;
+                font-size: 16px;
+            }
+
+            .start-screen h1, .game-over-screen h1, .win-screen h1 {
+                font-size: 36px;
+            }
+
+            .final-score .score-text {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="background-decoration">
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+        </div>
+
+        <div class="start-screen" id="startScreen">
+            <h1>🎮 趣味问答</h1>
+            <p class="subtitle">挑战你的知识极限！</p>
+            <button class="start-btn" id="startBtn">开始游戏</button>
+        </div>
+
+        <div class="game-over-screen hidden" id="gameOverScreen">
+            <h1>💔 游戏结束</h1>
+            <p class="subtitle" id="gameOverMessage">很遗憾，时间到了！</p>
+            <div class="final-score">
+                <div class="score-text" id="finalScore">0</div>
+                <div class="score-label">最终得分</div>
+            </div>
+            <div class="final-score" style="padding: 20px 40px;">
+                <div style="color: #6bcb77; font-size: 32px; font-weight: bold;" id="finalLevel">第 1 关</div>
+                <div style="color: white; font-size: 18px; margin-top: 5px;">到达关卡</div>
+            </div>
+            <button class="restart-btn" id="restartBtn">重新开始</button>
+        </div>
+
+        <div class="win-screen hidden" id="winScreen">
+            <h1>🏆 恭喜通关！</h1>
+            <p class="subtitle">你是真正的知识达人！</p>
+            <div class="final-score">
+                <div class="score-text" id="winScore">0</div>
+                <div class="score-label">最终得分</div>
+            </div>
+            <button class="restart-btn" id="winRestartBtn">再玩一次</button>
+        </div>
+
+        <div class="header" id="gameHeader">
+            <div class="game-title">🧠 趣味问答</div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">得分</span>
+                    <span class="stat-value score" id="scoreDisplay">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">关卡</span>
+                    <span class="stat-value level" id="levelDisplay">1</span>
+                </div>
+            </div>
+            <div class="timer-section">
+                <span class="timer-icon">⏱️</span>
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timerFill"></div>
+                    <span class="timer-text" id="timerText">15s</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="level-progress" id="levelProgress"></div>
+
+        <div class="main-content" id="mainContent">
+            <div class="question-card" id="questionCard">
+                <div class="question-level-tag" id="levelTag">第 1 关</div>
+                <div class="question-type" id="questionType">
+                    <span id="typeText">选择题</span>
+                </div>
+                <div class="question-title" id="questionTitle">题目内容</div>
+            </div>
+
+            <div class="options-container" id="optionsContainer">
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback-overlay hidden" id="feedbackOverlay">
+        <div class="feedback-content" id="feedbackContent"></div>
+    </div>
+
+    <script>
+        const questionsByLevel = [
+            {
+                level: 1,
+                timeLimit: 20,
+                questions: [
+                    {
+                        type: "choice",
+                        question: "一年有多少个月份？",
+                        options: ["10个", "11个", "12个", "13个"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "中国的国旗是什么颜色的？",
+                        options: ["蓝色和白色", "红色和黄色", "绿色和白色", "黑色和红色"],
+                        answer: 1
+                    },
+                    {
+                        type: "truefalse",
+                        question: "地球是圆的。",
+                        options: ["正确", "错误"],
+                        answer: 0
+                    },
+                    {
+                        type: "choice",
+                        question: "哪个动物被称为'百兽之王'？",
+                        options: ["老虎", "狮子", "豹子", "熊"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "水的化学式是什么？",
+                        options: ["CO2", "H2O", "O2", "NaCl"],
+                        answer: 1
+                    }
+                ]
+            },
+            {
+                level: 2,
+                timeLimit: 18,
+                questions: [
+                    {
+                        type: "choice",
+                        question: "世界上最高的山峰是？",
+                        options: ["喜马拉雅山", "珠穆朗玛峰", "乞力马扎罗山", "阿尔卑斯山"],
+                        answer: 1
+                    },
+                    {
+                        type: "truefalse",
+                        question: "太阳从西边升起，东边落下。",
+                        options: ["正确", "错误"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "长城是哪个国家的？",
+                        options: ["美国", "印度", "中国", "埃及"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "鲸鱼属于什么动物？",
+                        options: ["鱼类", "爬行动物", "哺乳动物", "两栖动物"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "一年有多少个季节？",
+                        options: ["2个", "3个", "4个", "5个"],
+                        answer: 2
+                    }
+                ]
+            },
+            {
+                level: 3,
+                timeLimit: 15,
+                questions: [
+                    {
+                        type: "choice",
+                        question: "哪个星球离太阳最近？",
+                        options: ["金星", "水星", "火星", "木星"],
+                        answer: 1
+                    },
+                    {
+                        type: "truefalse",
+                        question: "企鹅是一种会飞的鸟类。",
+                        options: ["正确", "错误"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "《西游记》的作者是谁？",
+                        options: ["施耐庵", "罗贯中", "吴承恩", "曹雪芹"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "人体最大的器官是？",
+                        options: ["心脏", "肝脏", "皮肤", "大脑"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "哪个城市被称为'东方之珠'？",
+                        options: ["上海", "香港", "台北", "广州"],
+                        answer: 1
+                    }
+                ]
+            },
+            {
+                level: 4,
+                timeLimit: 12,
+                questions: [
+                    {
+                        type: "choice",
+                        question: "牛顿发现了什么定律？",
+                        options: ["相对论", "万有引力定律", "进化论", "量子力学"],
+                        answer: 1
+                    },
+                    {
+                        type: "truefalse",
+                        question: "蝙蝠是用眼睛来导航的。",
+                        options: ["正确", "错误"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "世界上最长的河流是？",
+                        options: ["长江", "亚马逊河", "尼罗河", "黄河"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "哪个元素的化学符号是'Fe'？",
+                        options: ["铜", "铁", "金", "银"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "《红楼梦》的作者是谁？",
+                        options: ["吴承恩", "施耐庵", "曹雪芹", "罗贯中"],
+                        answer: 2
+                    }
+                ]
+            },
+            {
+                level: 5,
+                timeLimit: 10,
+                questions: [
+                    {
+                        type: "choice",
+                        question: "爱因斯坦提出了什么著名理论？",
+                        options: ["万有引力", "相对论", "进化论", "量子理论"],
+                        answer: 1
+                    },
+                    {
+                        type: "truefalse",
+                        question: "所有的金属在常温下都是固体。",
+                        options: ["正确", "错误"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "世界上面积最大的国家是？",
+                        options: ["中国", "美国", "俄罗斯", "加拿大"],
+                        answer: 2
+                    },
+                    {
+                        type: "choice",
+                        question: "DNA的中文名称是什么？",
+                        options: ["核糖核酸", "脱氧核糖核酸", "蛋白质", "氨基酸"],
+                        answer: 1
+                    },
+                    {
+                        type: "choice",
+                        question: "第一次工业革命始于哪个国家？",
+                        options: ["法国", "德国", "英国", "美国"],
+                        answer: 2
+                    }
+                ]
+            }
+        ];
+
+        let gameState = {
+            score: 0,
+            currentLevel: 1,
+            currentQuestionIndex: 0,
+            questionsInCurrentLevel: [],
+            timeLeft: 20,
+            timerInterval: null,
+            isAnswering: false
+        };
+
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const winScreen = document.getElementById('winScreen');
+        const gameHeader = document.getElementById('gameHeader');
+        const mainContent = document.getElementById('mainContent');
+        const levelProgress = document.getElementById('levelProgress');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const timerFill = document.getElementById('timerFill');
+        const timerText = document.getElementById('timerText');
+        const levelTag = document.getElementById('levelTag');
+        const typeText = document.getElementById('typeText');
+        const questionTitle = document.getElementById('questionTitle');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackOverlay = document.getElementById('feedbackOverlay');
+        const feedbackContent = document.getElementById('feedbackContent');
+
+        function initGame() {
+            gameState = {
+                score: 0,
+                currentLevel: 1,
+                currentQuestionIndex: 0,
+                questionsInCurrentLevel: [],
+                timeLeft: 20,
+                timerInterval: null,
+                isAnswering: false
+            };
+            
+            updateDisplay();
+            generateLevelProgress();
+            loadLevel(1);
+            
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            winScreen.classList.add('hidden');
+            gameHeader.style.display = 'flex';
+            mainContent.style.display = 'flex';
+            levelProgress.style.display = 'flex';
+        }
+
+        function generateLevelProgress() {
+            levelProgress.innerHTML = '';
+            for (let i = 1; i <= questionsByLevel.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i < gameState.currentLevel) {
+                    dot.classList.add('completed');
+                } else if (i === gameState.currentLevel) {
+                    dot.classList.add('current');
+                }
+                levelProgress.appendChild(dot);
+            }
+        }
+
+        function loadLevel(levelNum) {
+            const levelData = questionsByLevel.find(l => l.level === levelNum);
+            if (!levelData) {
+                showWinScreen();
+                return;
+            }
+            
+            gameState.currentLevel = levelNum;
+            gameState.currentQuestionIndex = 0;
+            gameState.questionsInCurrentLevel = [...levelData.questions];
+            gameState.questionsInCurrentLevel = shuffleArray(gameState.questionsInCurrentLevel);
+            
+            generateLevelProgress();
+            loadQuestion();
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function loadQuestion() {
+            if (gameState.currentQuestionIndex >= gameState.questionsInCurrentLevel.length) {
+                const nextLevel = gameState.currentLevel + 1;
+                if (nextLevel > questionsByLevel.length) {
+                    showWinScreen();
+                } else {
+                    loadLevel(nextLevel);
+                }
+                return;
+            }
+            
+            const question = gameState.questionsInCurrentLevel[gameState.currentQuestionIndex];
+            const levelData = questionsByLevel.find(l => l.level === gameState.currentLevel);
+            
+            levelTag.textContent = `第 ${gameState.currentLevel} 关`;
+            typeText.textContent = question.type === 'choice' ? '选择题' : '判断题';
+            questionTitle.textContent = question.question;
+            
+            const optionLabels = question.type === 'choice' ? ['A', 'B', 'C', 'D'] : ['对', '错'];
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="option-label">${optionLabels[index]}</span>${option}`;
+                btn.onclick = () => selectAnswer(index, question.answer);
+                optionsContainer.appendChild(btn);
+            });
+            
+            gameState.timeLeft = levelData.timeLimit;
+            gameState.isAnswering = false;
+            startTimer();
+            updateDisplay();
+        }
+
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            const levelData = questionsByLevel.find(l => l.level === gameState.currentLevel);
+            const maxTime = levelData.timeLimit;
+            
+            updateTimerDisplay();
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft -= 0.1;
+                updateTimerDisplay();
+                
+                if (gameState.timeLeft <= 0) {
+                    gameState.timeLeft = 0;
+                    clearInterval(gameState.timerInterval);
+                    if (!gameState.isAnswering) {
+                        gameState.isAnswering = true;
+                        showFeedback(false, () => {
+                            showGameOverScreen("时间到了！");
+                        });
+                    }
+                }
+            }, 100);
+        }
+
+        function updateTimerDisplay() {
+            const levelData = questionsByLevel.find(l => l.level === gameState.currentLevel);
+            const maxTime = levelData.timeLimit;
+            const percentage = (gameState.timeLeft / maxTime) * 100;
+            
+            timerFill.style.width = `${percentage}%`;
+            timerText.textContent = `${Math.ceil(gameState.timeLeft)}s`;
+            
+            if (percentage <= 30) {
+                timerFill.style.background = 'linear-gradient(90deg, #ff4444, #ff6b6b)';
+            } else if (percentage <= 60) {
+                timerFill.style.background = 'linear-gradient(90deg, #ffa500, #ffd93d)';
+            } else {
+                timerFill.style.background = 'linear-gradient(90deg, #ff6b6b, #ffd93d)';
+            }
+        }
+
+        function selectAnswer(selectedIndex, correctIndex) {
+            if (gameState.isAnswering) return;
+            gameState.isAnswering = true;
+            
+            clearInterval(gameState.timerInterval);
+            
+            const options = optionsContainer.querySelectorAll('.option-btn');
+            const isCorrect = selectedIndex === correctIndex;
+            
+            options[correctIndex].classList.add('correct');
+            if (!isCorrect) {
+                options[selectedIndex].classList.add('wrong');
+            }
+            
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+            });
+            
+            if (isCorrect) {
+                const timeBonus = Math.floor(gameState.timeLeft * 10);
+                const baseScore = 100 * gameState.currentLevel;
+                const totalScore = baseScore + timeBonus;
+                gameState.score += totalScore;
+            }
+            
+            updateDisplay();
+            
+            setTimeout(() => {
+                showFeedback(isCorrect, () => {
+                    if (isCorrect) {
+                        gameState.currentQuestionIndex++;
+                        loadQuestion();
+                    } else {
+                        showGameOverScreen("答错了！");
+                    }
+                });
+            }, 800);
+        }
+
+        function showFeedback(isCorrect, callback) {
+            feedbackContent.textContent = isCorrect ? '✓ 回答正确！' : '✗ 回答错误';
+            feedbackContent.className = `feedback-content ${isCorrect ? 'correct' : 'wrong'}`;
+            feedbackOverlay.classList.remove('hidden');
+            
+            setTimeout(() => {
+                feedbackOverlay.classList.add('hidden');
+                if (callback) callback();
+            }, 1500);
+        }
+
+        function updateDisplay() {
+            scoreDisplay.textContent = gameState.score;
+            levelDisplay.textContent = gameState.currentLevel;
+        }
+
+        function showGameOverScreen(message) {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            document.getElementById('gameOverMessage').textContent = message;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalLevel').textContent = `第 ${gameState.currentLevel} 关`;
+            
+            gameHeader.style.display = 'none';
+            mainContent.style.display = 'none';
+            levelProgress.style.display = 'none';
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function showWinScreen() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            document.getElementById('winScore').textContent = gameState.score;
+            
+            gameHeader.style.display = 'none';
+            mainContent.style.display = 'none';
+            levelProgress.style.display = 'none';
+            winScreen.classList.remove('hidden');
+        }
+
+        document.getElementById('startBtn').onclick = initGame;
+        document.getElementById('restartBtn').onclick = initGame;
+        document.getElementById('winRestartBtn').onclick = initGame;
+
+        gameHeader.style.display = 'none';
+        mainContent.style.display = 'none';
+        levelProgress.style.display = 'none';
+    </script>
+</body>
+</html>
