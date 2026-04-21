@@ -930,10 +930,7 @@
             });
             
             if (isCorrect) {
-                const timeBonus = Math.floor(gameState.timeLeft * 10);
-                const baseScore = 100 * gameState.currentLevel;
-                const totalScore = baseScore + timeBonus;
-                gameState.score += totalScore;
+                gameState.score += 10;
             }
             
             updateDisplay();
